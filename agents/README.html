@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS Agents — Pipeline Reference</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f8f9fc;
+    color: #222;
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: #1a1a2e;
+    color: #ccd6f6;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0 40px;
+    flex-shrink: 0;
+  }
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-track { background: #1a1a2e; }
+  #sidebar::-webkit-scrollbar-thumb { background: #0066cc; border-radius: 2px; }
+
+  #sidebar .sidebar-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid #2d2d50;
+    margin-bottom: 16px;
+  }
+  #sidebar .sidebar-brand span {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #7b8ec8;
+    margin-bottom: 4px;
+  }
+  #sidebar .sidebar-brand strong {
+    font-size: 14px;
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+
+  #sidebar nav a {
+    display: block;
+    padding: 6px 20px;
+    font-size: 12.5px;
+    color: #a8b8e8;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    line-height: 1.4;
+  }
+  #sidebar nav a:hover {
+    background: rgba(0,102,204,0.15);
+    color: #e2e8f0;
+    border-left-color: #0066cc;
+  }
+  #sidebar nav a.active {
+    background: rgba(0,102,204,0.2);
+    color: #fff;
+    border-left-color: #0099ff;
+  }
+  #sidebar nav .nav-section {
+    padding: 14px 20px 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #4a5580;
+    font-weight: 700;
+  }
+  #sidebar nav a.sub { padding-left: 32px; font-size: 12px; }
+
+  /* ── Main Content ── */
+  #main {
+    flex: 1;
+    max-width: 960px;
+    padding: 48px 56px 80px;
+    min-width: 0;
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-size: 2rem;
+    color: #1a1a2e;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  h1 + p {
+    font-size: 1.05rem;
+    color: #555;
+    margin-bottom: 32px;
+  }
+  h2 {
+    font-size: 1.45rem;
+    color: #1a1a2e;
+    font-weight: 700;
+    margin: 48px 0 16px;
+    padding-left: 14px;
+    border-left: 4px solid #0066cc;
+    line-height: 1.3;
+  }
+  h3 {
+    font-size: 1.05rem;
+    color: #1a1a2e;
+    font-weight: 700;
+    margin: 24px 0 10px;
+  }
+  p { margin-bottom: 14px; color: #333; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 4px; color: #333; }
+  hr { border: none; border-top: 1px solid #e0e4ef; margin: 36px 0; }
+  strong { color: #1a1a2e; }
+
+  /* ── Agent Card ── */
+  .agent-card {
+    background: #fff;
+    border: 1px solid #dde3f0;
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 20px 0 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .agent-card h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+    border-left-color: #0066cc;
+  }
+  .agent-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .agent-meta .meta-tag {
+    background: #eef2ff;
+    color: #3355aa;
+    border: 1px solid #c5d0f0;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 11px;
+  }
+
+  /* ── Severity Badges ── */
+  .sev {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .sev-0 { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .sev-1 { background: #ffedd5; color: #92400e; border: 1px solid #fdba74; }
+  .sev-2 { background: #fef9c3; color: #78350f; border: 1px solid #fde68a; }
+  .sev-3 { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
+  .sev-4 { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0 20px; border-radius: 6px; border: 1px solid #dde3f0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+  thead tr { background: #1a1a2e; color: #e2e8f0; }
+  thead th { padding: 10px 14px; text-align: left; font-weight: 600; font-size: 12.5px; letter-spacing: 0.03em; }
+  tbody tr:nth-child(even) { background: #f4f6fb; }
+  tbody tr:hover { background: #eef2ff; }
+  tbody td { padding: 9px 14px; border-top: 1px solid #e8ecf5; color: #333; vertical-align: top; }
+  tbody td code { background: #eef2ff; color: #2244aa; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  .td-mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12.5px; }
+
+  /* ── Code Blocks ── */
+  details { margin: 14px 0 20px; }
+  details > summary {
+    cursor: pointer;
+    background: #1e1e1e;
+    color: #9cdcfe;
+    padding: 10px 16px;
+    border-radius: 6px 6px 0 0;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 12.5px;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before {
+    content: '▶';
+    font-size: 10px;
+    color: #569cd6;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  details[open] > summary::before { transform: rotate(90deg); }
+  details > summary .lang-label {
+    margin-left: auto;
+    background: #2d2d4e;
+    color: #7b8ec8;
+    padding: 1px 8px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  details pre {
+    background: #1e1e1e;
+    border-radius: 0 0 6px 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 0;
+    border-top: 1px solid #2d2d2d;
+  }
+  details pre code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 13px;
+    color: #d4d4d4;
+    background: transparent;
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  /* Non-collapsible inline code block (pipeline diagram, small snippets) */
+  .code-block {
+    background: #1e1e1e;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 14px 0 20px;
+  }
+  .code-block code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 13px;
+    color: #d4d4d4;
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  /* Inline code */
+  p code, li code, td code, h3 code {
+    background: #eef2ff;
+    color: #2244aa;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.875em;
+  }
+
+  /* ── Info / Note boxes ── */
+  .note {
+    background: #eff6ff;
+    border-left: 4px solid #0066cc;
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 14px 0 20px;
+    font-size: 13.5px;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 14px 0 20px;
+    font-size: 13.5px;
+    color: #78350f;
+  }
+
+  /* ── Score interpretation ── */
+  .score-excellent { color: #15803d; font-weight: 700; }
+  .score-pass      { color: #0066cc; font-weight: 700; }
+  .score-fail1     { color: #b45309; font-weight: 700; }
+  .score-fail2     { color: #dc2626; font-weight: 700; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { padding: 24px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <span>AEGIS</span>
+    <strong>Agents Pipeline</strong>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <a href="#top">Introduction</a>
+    <a href="#folder-contents">Folder Contents</a>
+    <a href="#pipeline">Pipeline at a Glance</a>
+    <a href="#incident-state">IncidentState</a>
+    <a href="#langchain-apis">LangChain APIs</a>
+
+    <div class="nav-section">Agents</div>
+    <a href="#agent-1">1 — OrchestratorAgent</a>
+    <a href="#agent-2">2 — LogParserAgent</a>
+    <a href="#agent-3">3 — AnomalyDetectorAgent</a>
+    <a href="#agent-4">4 — SeverityClassifierAgent</a>
+    <a href="#agent-5">5 — CorrelationAgent</a>
+    <a href="#agent-6">6 — RAGRetrievalAgent</a>
+    <a href="#agent-7">7 — DecisionAgent</a>
+    <a href="#agent-8">8 — ToolExecutionAgent</a>
+    <a href="#agent-9">9 — IncidentSummaryAgent</a>
+    <a href="#agent-10">10 — JudgeAgent</a>
+
+    <div class="nav-section">Deep Dives</div>
+    <a href="#agent-interaction">Agent Interaction</a>
+    <a href="#prompts-folder">Prompts Folder</a>
+    <a href="#evaluation">How Evaluation Works</a>
+  </nav>
+</aside>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<main id="main">
+
+  <!-- HEADER -->
+  <section id="top">
+    <h1>Agents</h1>
+    <p>
+      This folder contains the entire multi-agent AI pipeline for AEGIS.
+      Ten agents cooperate inside a LangGraph <code>StateGraph</code> to take a raw bundle of
+      Kubernetes logs and produce a fully diagnosed, remediated, and evaluated incident record.
+    </p>
+  </section>
+
+  <hr>
+
+  <!-- FOLDER CONTENTS -->
+  <section id="folder-contents">
+    <h2>Folder Contents</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono">orchestrator.py</td><td>Builds and runs the LangGraph pipeline. Entry point for all incidents.</td></tr>
+          <tr><td class="td-mono">log_parser.py</td><td>Step 1 — parses raw logs into structured events</td></tr>
+          <tr><td class="td-mono">anomaly_detector.py</td><td>Step 2 — detects metric spikes, cascades, threshold breaches</td></tr>
+          <tr><td class="td-mono">severity_classifier.py</td><td>Step 3 — classifies <span class="sev sev-0">SEV-0</span> through <span class="sev sev-4">SEV-4</span> with business context</td></tr>
+          <tr><td class="td-mono">correlation_agent.py</td><td>Step 4 — searches long-term memory for similar past incidents</td></tr>
+          <tr><td class="td-mono">rag_retrieval_agent.py</td><td>Step 5 — multi-hop vector retrieval of relevant runbooks</td></tr>
+          <tr><td class="td-mono">decision_agent.py</td><td>Step 6 — true ReAct loop: calls K8s tools, reasons, decides actions</td></tr>
+          <tr><td class="td-mono">tool_execution_agent.py</td><td>Step 7 — executes email / slack / notion / incident_ticket</td></tr>
+          <tr><td class="td-mono">incident_summary_agent.py</td><td>Step 8 — writes professional post-mortem in Markdown</td></tr>
+          <tr><td class="td-mono">judge_agent.py</td><td>Step 9 — scores the full response across 8 dimensions</td></tr>
+          <tr><td class="td-mono">k8s_tools.py</td><td>Simulated K8s investigation tools bound to DecisionAgent's LLM</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- PIPELINE -->
+  <section id="pipeline">
+    <h2>The Pipeline at a Glance</h2>
+    <div class="code-block"><code>Incident Bundle (logs)
+        ↓
+[1] OrchestratorAgent — builds LangGraph, stores to short-term memory
+        ↓
+[2] LogParserAgent — rule-based + LLM hybrid parsing, noise filter
+        ↓
+[2b] Evidence gate (OACG) — scores completeness · freshness · consistency · corroboration
+        ├─ pass → continue diagnosis
+        ├─ acquire → budgeted active acquisition → re-score
+        └─ abstain → noop action + human escalation (skips diagnosis and tool execution)
+        ↓
+[3] AnomalyDetectorAgent — rule thresholds + LLM pattern detection, merge
+        ↓
+[4] SeverityClassifierAgent — rule floor + LLM refinement, criticality multiplier
+        ↓
+[5] CorrelationAgent — vector search of long-term memory, LLM pattern analysis
+        ↓
+[6] RAGRetrievalAgent — LLM query gen → pgvector search → relevance eval → multi-hop
+        ↓
+[7] DecisionAgent — ReAct loop: bind_tools → ainvoke → ToolMessage → repeat
+        ↓ (conditional: approval required?)
+   [await_approval] → human approves/rejects
+        ↓
+[8] ToolExecutionAgent — runs email/slack/notion/incident_ticket sequentially
+        ↓
+[9] IncidentSummaryAgent — Markdown post-mortem
+        ↓
+[10] JudgeAgent — 8-dimension scorecard, persist to DB
+        ↓
+LongTermMemory.store_incident_resolution()</code></div>
+    <p>
+      The <code>IncidentState</code> TypedDict is the shared state object flowing through all nodes.
+      Every agent receives the full state and returns an updated copy — no agent mutates state in place.
+    </p>
+  </section>
+
+  <hr>
+
+  <!-- INCIDENT STATE -->
+  <section id="incident-state">
+    <h2>IncidentState — The Shared Data Contract</h2>
+    <details open>
+      <summary>IncidentState TypedDict <span class="lang-label">Python</span></summary>
+      <pre><code>class IncidentState(TypedDict):
+    incident_id: str           # e.g. "INC-a1b2c3d4"
+    cluster: str               # e.g. "payment-prod"
+    raw_logs: list[dict]       # from simulator — 5+ log dicts
+    parsed_events: list[dict]  # set by LogParserAgent
+    anomalies: list[dict]      # set by AnomalyDetectorAgent
+    severity: str              # set by SeverityClassifierAgent: "SEV-0" .. "SEV-4"
+    severity_score: float      # 0.0 – 1.0
+    confidence: float          # 0.0 – 1.0
+    correlated_incidents: list[dict]  # set by CorrelationAgent
+    rag_context: list[dict]    # set by RAGRetrievalAgent
+    decision: dict             # set by DecisionAgent
+    tools_to_execute: list[str]       # set by DecisionAgent
+    tools_executed: list[dict]        # set by ToolExecutionAgent
+    incident_summary: str      # set by IncidentSummaryAgent
+    agent_reasoning: str       # accumulates reasoning from all agents
+    evaluation: dict           # set by JudgeAgent
+    workflow_status: str       # "in_progress" | "awaiting_approval" | "abstained" | "completed"
+    human_approved: bool|None  # set by await_approval node
+    error: str|None
+    evidence: list[dict]           # EvidenceItem snapshot scored by the OACG gate
+    expected_signals: list[str]    # signals required for a complete snapshot
+    evidence_now: str|None         # reference time for freshness scoring
+    evidence_quality: dict         # OACG subscores + gate verdict
+    gate_decision: str             # "pass" | "acquire" | "abstain"
+    abstained: bool                # True when the gate or DecisionAgent abstained
+    messages: list[Any]        # LangChain message history</code></pre>
+    </details>
+  </section>
+
+  <hr>
+
+  <!-- LANGCHAIN APIS -->
+  <section id="langchain-apis">
+    <h2>LangChain / LangGraph APIs Used</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>API</th><th>Where Used</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>build_chat_model()</code></td><td>All LLM agents</td><td>Provider-neutral async LLM calls (<code>ainvoke</code>)</td></tr>
+          <tr><td><code>SystemMessage / HumanMessage</code></td><td>All agents</td><td>Message construction</td></tr>
+          <tr><td><code>ToolMessage</code></td><td>DecisionAgent</td><td>Feed tool results back to LLM</td></tr>
+          <tr><td><code>AIMessage</code></td><td>DecisionAgent</td><td>Detect tool_calls on response</td></tr>
+          <tr><td><code>@tool</code> decorator</td><td>k8s_tools.py</td><td>Wrap functions as LangChain tools</td></tr>
+          <tr><td><code>llm.bind_tools()</code></td><td>DecisionAgent</td><td>Attach K8s tools to LLM</td></tr>
+          <tr><td><code>StateGraph</code></td><td>OrchestratorAgent</td><td>Build the pipeline graph</td></tr>
+          <tr><td><code>add_node / add_edge</code></td><td>OrchestratorAgent</td><td>Wire pipeline steps</td></tr>
+          <tr><td><code>add_conditional_edges</code></td><td>OrchestratorAgent</td><td>Branch after the evidence gate and after DecisionAgent</td></tr>
+          <tr><td><code>MemorySaver</code></td><td>OrchestratorAgent</td><td>Checkpointer for human-in-the-loop</td></tr>
+          <tr><td><code>interrupt()</code></td><td>await_approval node</td><td>Suspend graph for human approval</td></tr>
+          <tr><td><code>workflow.compile(checkpointer=...)</code></td><td>OrchestratorAgent</td><td>Compile graph with state persistence</td></tr>
+          <tr><td><code>graph.ainvoke(state, config)</code></td><td>OrchestratorAgent</td><td>Run graph with thread isolation</td></tr>
+          <tr><td><code>build_embeddings()</code></td><td>RAGRetrievalAgent, LongTermMemory</td><td>Embed queries and store vectors</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- AGENT 1 -->
+  <div class="agent-card" id="agent-1">
+    <h2>Agent 1 — OrchestratorAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">orchestrator.py</span>
+      <span class="meta-tag">StateGraph</span>
+      <span class="meta-tag">MemorySaver</span>
+      <span class="meta-tag">interrupt()</span>
+      <span class="meta-tag">add_conditional_edges</span>
+      <span class="meta-tag">graph.compile()</span>
+    </div>
+    <p>
+      The Orchestrator is not an LLM agent — it is the pipeline builder and runtime. It does three things:
+    </p>
+    <ol>
+      <li><strong>Builds the LangGraph graph</strong> — instantiates all 9 sub-agents, registers them as nodes, wires edges</li>
+      <li><strong>Manages memory</strong> — stores initial state to ShortTermMemory, stores final resolution to LongTermMemory</li>
+      <li><strong>Handles human-in-the-loop</strong> — the <code>await_approval</code> node calls <code>interrupt()</code> to suspend the graph; <code>resume_incident()</code> restarts it</li>
+    </ol>
+
+    <h3>Graph Topology</h3>
+    <div class="code-block"><code>parse_logs → evidence_gate
+    ├─(gate != pass)─→ summarize → evaluate        # abstained: noop + escalate
+    └─(gate == pass)─→ detect_anomalies → classify_severity → correlate
+        → retrieve_rag → decide
+            ├─(requires_human_approval=True)─→ await_approval → execute_tools → summarize → evaluate
+            ├─(tools_to_execute non-empty)───→ execute_tools → summarize → evaluate
+            └─(no tools)─────────────────────→ summarize → evaluate</code></div>
+
+    <h3>Conditional Routing</h3>
+    <details>
+      <summary>_route_after_gate() and _route_after_decide() <span class="lang-label">Python</span></summary>
+      <pre><code>def _route_after_gate(state) -> str:
+    if state.get("gate_decision") == "pass":
+        return "detect_anomalies"
+    return "summarize"   # abstain: no diagnosis, no remediation execution
+
+def _route_after_decide(state) -> str:
+    if decision.get("requires_human_approval"):
+        return "await_approval"   # suspends graph via interrupt()
+    if state.get("tools_to_execute"):
+        return "execute_tools"
+    return "summarize"</code></pre>
+    </details>
+    <p>
+      The <code>evidence_gate</code> node runs <code>EvidenceGate.evaluate_state(state)</code>:
+      it builds an <code>EvidenceSet</code> from the supplied snapshot or from the
+      label-free <code>ObservationStore</code>, scores it with OACG, optionally runs
+      budgeted acquisition, and on a non-pass verdict sets <code>abstained=True</code>,
+      <code>gate_decision="abstain"</code>, a <code>noop</code> decision, and escalation
+      tools. <code>_route_after_gate</code> then skips diagnosis and execution entirely.
+    </p>
+
+    <h3>MemorySaver + interrupt()</h3>
+    <p>
+      Each incident gets a unique <code>thread_id = incident_id</code> passed to <code>graph.ainvoke</code>.
+      The <code>MemorySaver</code> checkpointer saves the full state at every node transition.
+      When <code>interrupt()</code> is called in <code>await_approval</code>, the graph returns <code>None</code> to the caller.
+      The caller collects human input and calls <code>resume_incident(incident_id, approved=True/False)</code>
+      which calls <code>graph.ainvoke(None, config=config)</code> to continue from the checkpoint.
+    </p>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input: incident bundle <span class="lang-label">Python</span></summary>
+      <pre><code>{
+  "incident_id": "INC-a1b2c3",
+  "cluster": "payment-prod",
+  "logs": [{"incident_type": "CrashLoopBackOff", "pod_name": "api-7d9f-x4k", ...}]
+}</code></pre>
+    </details>
+    <details>
+      <summary>Output: completed incident state <span class="lang-label">Python</span></summary>
+      <pre><code>{
+  "incident_id": "INC-a1b2c3",
+  "workflow_status": "completed",
+  "severity": "SEV-1",
+  "decision": {"root_cause": "...", "confidence": 0.87},
+  "tools_executed": [{"tool": "incident_ticket", "status": "success"}],
+  "evaluation": {"overall_score": 0.84, "pass_fail": "PASS"},
+  ...
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 2 -->
+  <div class="agent-card" id="agent-2">
+    <h2>Agent 2 — LogParserAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">log_parser.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">SystemMessage</span>
+      <span class="meta-tag">HumanMessage</span>
+      <span class="meta-tag">llm.ainvoke()</span>
+    </div>
+    <p>
+      Converts raw simulator log dicts into structured parsed events. Uses a <strong>hybrid approach</strong>:
+      deterministic rules run first on every log, then the LLM is called only for logs that the rules flag as
+      ambiguous (<code>requires_llm=True</code>). Noise logs (<code>log_type=noise</code>) are filtered out entirely.
+    </p>
+
+    <h3>How It Works</h3>
+    <div class="code-block"><code>raw_logs[]
+    ↓ _rule_parse() — for every log
+        checks: level (ERROR/CRITICAL/FATAL)
+                k8s event reason (BackOff, OOMKilling, Evicted...)
+                prometheus alert name
+                restart_count >= 3 or >= 5
+                memory >= 85% or >= 95% of limit
+                latency >= 500ms or >= 1000ms
+                disk >= 85% or >= 95%
+                error patterns: panic, SIGSEGV, OOMKill, CrashLoopBackOff...
+    ↓ flags requires_llm=True for ambiguous entries
+    ↓ _llm_parse() — only for ambiguous logs
+        SystemMessage: "extract severity_signals, root_cause_hints, is_noise"
+        HumanMessage:  JSON of ambiguous logs
+        → LLM returns: [{severity_signals, root_cause_hints, key_fields, is_noise}]
+    ↓ merge LLM results into rule-parsed entries
+    ↓ filter is_noise=True entries
+    → parsed_events[]</code></div>
+
+    <h3>LangChain Usage</h3>
+    <details>
+      <summary>llm.ainvoke() call <span class="lang-label">Python</span></summary>
+      <pre><code>self.llm = build_chat_model(temperature=0)
+
+response = await self.llm.ainvoke([
+    SystemMessage(content=SYSTEM_PROMPT),
+    HumanMessage(content=f"Parse these log entries:\n\n{logs_json}"),
+])</code></pre>
+    </details>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input: raw_logs entry <span class="lang-label">JSON</span></summary>
+      <pre><code>{
+  "log_id": "log-001",
+  "timestamp": "2024-01-15T10:00:00Z",
+  "log_type": "kubernetes_event",
+  "cluster": "payment-prod",
+  "namespace": "payments",
+  "pod": "api-server-7d8b9c-xk4p2",
+  "incident_type": "CrashLoopBackOff",
+  "event": {"reason": "BackOff", "message": "Back-off restarting failed container"},
+  "metrics": {"restart_count": 8}
+}</code></pre>
+    </details>
+    <details>
+      <summary>Output: parsed_events entry <span class="lang-label">JSON</span></summary>
+      <pre><code>{
+  "log_id": "log-001",
+  "log_type": "kubernetes_event",
+  "pod": "api-server-7d8b9c-xk4p2",
+  "severity_signals": ["k8s_event:BackOff", "restart_count_critical:8"],
+  "root_cause_hints": ["Back-off restarting failed container"],
+  "key_fields": {"event_reason": "BackOff"},
+  "is_noise": false,
+  "requires_llm": true
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 3 -->
+  <div class="agent-card" id="agent-3">
+    <h2>Agent 3 — AnomalyDetectorAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">anomaly_detector.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">SystemMessage</span>
+      <span class="meta-tag">HumanMessage</span>
+      <span class="meta-tag">llm.ainvoke()</span>
+    </div>
+    <p>
+      Detects operationally significant anomalies from parsed events. Also hybrid: rules run first with hard
+      thresholds, then the LLM finds cross-event patterns (cascading failures, temporal anomalies) that rules
+      cannot detect. Results are merged by <code>anomaly_id</code>.
+    </p>
+
+    <h3>Hard Thresholds</h3>
+    <details>
+      <summary>THRESHOLDS dict <span class="lang-label">Python</span></summary>
+      <pre><code>THRESHOLDS = {
+    "restart_count_critical": 5,
+    "memory_critical_pct": 0.95,
+    "latency_critical_ms": 1000,
+    "disk_critical_pct": 95,
+    "error_rate_critical": 0.10,
+    "cpu_throttle_critical_pct": 80,
+}</code></pre>
+    </details>
+
+    <h3>Anomaly Types</h3>
+    <ul>
+      <li><code>threshold_breach</code> — metric crossed a hard limit (restart count, memory %)</li>
+      <li><code>pattern_anomaly</code> — K8s BackOff/OOMKilling event detected</li>
+      <li><code>metric_spike</code> — latency or CPU spike above critical threshold</li>
+      <li><code>cascading_failure</code> — LLM detects A→B→C failure chain across services</li>
+      <li><code>temporal_anomaly</code> — LLM detects time-correlated event cluster</li>
+    </ul>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input: parsed_events entry &amp; Output: anomalies entry <span class="lang-label">JSON</span></summary>
+      <pre><code>// INPUT
+{
+  "pod": "api-server-7d8b9c-xk4p2",
+  "severity_signals": ["k8s_event:BackOff", "restart_count_critical:8"],
+  "metrics": {"restart_count": 8, "memory_mib": 505, "memory_limit_mib": 512}
+}
+
+// OUTPUT
+{
+  "anomaly_id": "rule-restart-log-001",
+  "anomaly_type": "threshold_breach",
+  "description": "Pod restart count 8 exceeds critical threshold",
+  "affected_components": ["api-server-7d8b9c-xk4p2"],
+  "metrics_evidence": {"restart_count": 8},
+  "confidence": 0.97,
+  "severity_contribution": "HIGH",
+  "correlated_signals": ["k8s_event:BackOff", "restart_count_critical:8"]
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 4 -->
+  <div class="agent-card" id="agent-4">
+    <h2>Agent 4 — SeverityClassifierAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">severity_classifier.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">SystemMessage</span>
+      <span class="meta-tag">HumanMessage</span>
+      <span class="meta-tag">llm.ainvoke()</span>
+    </div>
+    <p>
+      Assigns <span class="sev sev-0">SEV-0</span> through <span class="sev sev-4">SEV-4</span>.
+      Two-step: rule-based floor first, then LLM refinement. Python takes
+      <code>max(rule_score, llm_score)</code> — the rule provides a floor the LLM cannot go below.
+    </p>
+
+    <h3>Criticality Multipliers</h3>
+    <details>
+      <summary>CRITICALITY_MULTIPLIERS <span class="lang-label">Python</span></summary>
+      <pre><code>CRITICALITY_MULTIPLIERS = {
+    "payment-prod":       1.5,   # financial transactions
+    "customer-api-prod":  1.2,
+    "monitoring-cluster": 1.15,
+    "ml-serving-prod":    1.1,
+    "analytics-prod":     1.0,
+}</code></pre>
+    </details>
+
+    <h3>Rule-Based Floor Logic</h3>
+    <p>
+      The rule layer is <strong>label-free</strong>. It never reads <code>incident_type</code>;
+      it scores the anomalies the detector actually found.
+    </p>
+    <div class="code-block"><code>score = (Σ contribution_weight + breadth_bonus + cascading_bonus) × criticality_multiplier
+  contribution_weight: HIGH 0.30, MEDIUM 0.12, LOW 0.03
+  breadth_bonus:       0.05 per additional affected component (capped at 0.20)
+  cascading_bonus:     0.15 when an anomaly is typed cascading_failure
+
+score ≥ 0.90 → SEV-0   ≥ 0.65 → SEV-1   ≥ 0.35 → SEV-2   ≥ 0.10 → SEV-3   else SEV-4
+payment-prod bumps the result one level.</code></div>
+
+    <p>
+      The LLM receives the rule suggestion and can only change severity if it sees strong evidence —
+      Python then takes the higher of the two scores.
+    </p>
+
+    <h3><code>agent_reasoning</code> accumulation</h3>
+    <p>Every agent appends to <code>agent_reasoning</code>. This string carries forward through the entire pipeline
+    and is used by DecisionAgent as context:</p>
+    <div class="code-block"><code>[SeverityClassifier] SEV-1 (confidence=0.88): CrashLoopBackOff on payment-prod — pod restarting 8 times in 5 minutes due to failed configuration load</code></div>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input &amp; output state fields <span class="lang-label">JSON</span></summary>
+      <pre><code>// INPUT
+{
+  "cluster": "payment-prod",
+  "anomalies": [{"description": "Pod restart count 8", "severity_contribution": "HIGH"}],
+  "raw_logs": [{"incident_type": "CrashLoopBackOff"}]
+}
+
+// OUTPUT (fields added to state)
+{
+  "severity": "SEV-1",
+  "severity_score": 0.88,
+  "confidence": 0.91,
+  "agent_reasoning": "\n[SeverityClassifier] SEV-1 (confidence=0.91): CrashLoopBackOff on payment-prod"
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 5 -->
+  <div class="agent-card" id="agent-5">
+    <h2>Agent 5 — CorrelationAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">correlation_agent.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">llm.ainvoke()</span>
+      <span class="meta-tag">LongTermMemory.search_similar_incidents()</span>
+    </div>
+    <p>
+      Searches long-term memory (pgvector) for past incidents similar to the current one, then asks the LLM
+      to identify patterns, recurrence rates, and cross-cluster risk.
+    </p>
+
+    <h3>Memory Usage</h3>
+    <details>
+      <summary>Vector search call <span class="lang-label">Python</span></summary>
+      <pre><code># Constructs a natural language query and embeds it
+query = f"Kubernetes {incident_type} incident remediation on cluster {cluster}"
+# Runs cosine similarity search against all stored incident resolutions
+historical = await self.long_term.search_similar_incidents(
+    cluster=cluster, incident_type=incident_type, limit=8
+)</code></pre>
+    </details>
+    <p class="note">If no history exists (first run), returns <code>correlated_incidents: []</code> immediately without calling the LLM.</p>
+
+    <h3>LLM Call</h3>
+    <p>Passes current incident + top 5 historical matches to the LLM with the CORRELATION_PROMPT. The LLM identifies:</p>
+    <ul>
+      <li><code>pattern_matches</code> — which past incidents match and why</li>
+      <li><code>recurrence_count</code> — how many times this has happened</li>
+      <li><code>prior_fix_effectiveness</code> — did past remediations work?</li>
+      <li><code>cross_cluster_risk</code> — is this spreading to other clusters?</li>
+    </ul>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input &amp; output <span class="lang-label">JSON</span></summary>
+      <pre><code>// INPUT
+{
+  "cluster": "payment-prod",
+  "raw_logs": [{"incident_type": "CrashLoopBackOff"}],
+  "anomalies": [{"description": "Pod restart count 8"}]
+}
+
+// OUTPUT
+{
+  "correlated_incidents": [
+    {
+      "incident_id": "INC-prev-001",
+      "similarity_score": 0.91,
+      "pattern": "CrashLoopBackOff caused by missing env var CONFIG_URL — fixed by patching deployment"
+    }
+  ]
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 6 -->
+  <div class="agent-card" id="agent-6">
+    <h2>Agent 6 — RAGRetrievalAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">rag_retrieval_agent.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">build_embeddings()</span>
+      <span class="meta-tag">PGVectorRetriever</span>
+      <span class="meta-tag">QueryReformer</span>
+      <span class="meta-tag">RelevanceEvaluator</span>
+    </div>
+    <p>
+      The most complex retrieval agent. Does not do simple top-k search.
+      Instead it runs a multi-hop loop:
+    </p>
+    <div class="code-block"><code>1. LLM generates optimised primary + secondary queries from incident context
+2. Retrieve top_k chunks per query via pgvector cosine similarity
+3. RelevanceEvaluator (LLM) scores chunks: "sufficient: true/false"
+4. If sufficient → stop, return chunks
+5. If not sufficient → QueryReformer (LLM) generates 3 better queries
+6. Repeat from step 2, up to RAG_MAX_RETRIEVAL_HOPS (default 3)
+7. Return best chunks found regardless</code></div>
+
+    <h3>Query Generation</h3>
+    <details>
+      <summary>LLM query plan <span class="lang-label">JSON</span></summary>
+      <pre><code>{
+  "primary_query": "CrashLoopBackOff exit code 1 missing env var diagnosis kubectl",
+  "secondary_queries": ["kubernetes pod restart configuration error runbook"],
+  "metadata_filters": {"incident_type": "CrashLoopBackOff"}
+}</code></pre>
+    </details>
+    <p>Chunks are tracked by <code>chunk["id"]</code> in a <code>seen_ids</code> set — the same chunk is never added twice across hops.</p>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input &amp; output <span class="lang-label">JSON</span></summary>
+      <pre><code>// INPUT
+{
+  "cluster": "payment-prod",
+  "severity": "SEV-1",
+  "anomalies": [{"description": "Pod restart count 8 exceeds critical threshold"}],
+  "raw_logs": [{"incident_type": "CrashLoopBackOff"}]
+}
+
+// OUTPUT
+{
+  "rag_context": [
+    {
+      "runbook_id": "crashloop_runbook",
+      "runbook_title": "CrashLoopBackOff Runbook",
+      "content": "## Diagnosis Steps\n1. Run kubectl describe pod...",
+      "similarity_score": 0.92,
+      "incident_type": "CrashLoopBackOff",
+      "chunk_index": 1
+    }
+  ]
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 7 -->
+  <div class="agent-card" id="agent-7">
+    <h2>Agent 7 — DecisionAgent (True ReAct)</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">decision_agent.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">bind_tools()</span>
+      <span class="meta-tag">AIMessage</span>
+      <span class="meta-tag">ToolMessage</span>
+      <span class="meta-tag">llm.ainvoke()</span>
+    </div>
+    <p>
+      The only agent with a genuine Reason-Act-Observe loop. The LLM is bound to 4 K8s investigation tools
+      via <code>bind_tools()</code>. The loop runs until the LLM stops calling tools or hits
+      <code>MAX_REACT_ITERATIONS</code> (5).
+    </p>
+
+    <h3>ReAct Loop Detail</h3>
+    <details open>
+      <summary>ReAct loop implementation <span class="lang-label">Python</span></summary>
+      <pre><code># LLM bound to tools at construction time
+self.llm_with_tools = build_chat_model(temperature=0).bind_tools(K8S_TOOLS)
+
+# Loop
+for iteration in range(MAX_REACT_ITERATIONS):
+    response = await self.llm_with_tools.ainvoke(messages)
+    messages.append(response)                          # AIMessage
+
+    if not response.tool_calls:                        # LLM finished investigating
+        final_response = response
+        break
+
+    for call in response.tool_calls:                   # Execute each tool
+        result = _dispatch_tool(call, incident_type, ...)
+        messages.append(ToolMessage(content=result, tool_call_id=call["id"]))</code></pre>
+    </details>
+
+    <h3>Message History During Loop</h3>
+    <div class="code-block"><code>[SystemMessage: REACT_SYSTEM_PROMPT]
+[HumanMessage: incident context + prior reasoning + RAG runbooks]
+[AIMessage: tool_calls=[{name: "kubectl_describe_pod", args: {...}}]]
+[ToolMessage: "Name: api-pod\nRestart Count: 8\nState: CrashLoopBackOff..."]
+[AIMessage: tool_calls=[{name: "get_pod_logs", args: {...}}]]
+[ToolMessage: "ERROR: Environment variable PAYMENT_DB_URL is not set\nFATAL: Configuration validation failed"]
+[AIMessage: content="{\"root_cause\": \"Missing env var PAYMENT_DB_URL...\", \"confidence\": 0.92, ...}"]</code></div>
+
+    <h3>Python Guardrails (Post-Loop)</h3>
+    <details>
+      <summary>Confidence &amp; tool routing guardrails <span class="lang-label">Python</span></summary>
+      <pre><code># Confidence guardrail
+if confidence < 0.6:
+    decision["escalation_required"] = True
+    decision["escalation_reason"] = f"Confidence {confidence:.2f} below threshold"
+
+# Tool routing floor/ceiling
+floor = TOOL_ROUTING_FLOOR[severity]   # minimum tools for this severity
+ceiling = TOOL_ROUTING_CEILING.get(severity)  # hard cap for low severity
+tools = (floor | llm_tools) & ceiling if ceiling else (floor | llm_tools)</code></pre>
+    </details>
+
+    <h3>k8s_tools.py — The Investigation Tools</h3>
+    <p>
+      All four tools are decorated with <code>@tool</code> from <code>langchain_core.tools</code>.
+      They read from an <code>ObservationStore</code> and format the result the way
+      <code>kubectl</code> and the metrics API would. The <code>@tool</code> decorator generates
+      the JSON schema that <code>bind_tools()</code> sends to the LLM.
+    </p>
+    <p>
+      Tools take a <strong>target</strong> (pod, namespace, node, time window) and nothing else.
+      There is deliberately no <code>incident_type</code> parameter: the ground-truth label must
+      never reach the evidence path.
+    </p>
+    <details>
+      <summary>kubectl_describe_pod tool definition <span class="lang-label">Python</span></summary>
+      <pre><code>@tool
+def kubectl_describe_pod(pod_name: str, namespace: str = "default") -> str:
+    """Describe a Kubernetes pod. Returns current state, resource usage, and events."""
+    # Reads the active observation store; no label argument exists</code></pre>
+    </details>
+    <p class="note">In production, replace the function bodies with real <code>kubernetes</code> Python client calls. Signatures stay identical.</p>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input &amp; output <span class="lang-label">JSON</span></summary>
+      <pre><code>// INPUT
+{
+  "severity": "SEV-1",
+  "cluster": "payment-prod",
+  "anomalies": [{"description": "Pod restart count 8"}],
+  "rag_context": [{"runbook_title": "CrashLoopBackOff Runbook", "content": "..."}],
+  "agent_reasoning": "[SeverityClassifier] SEV-1 (confidence=0.91)..."
+}
+
+// OUTPUT
+{
+  "decision": {
+    "root_cause": "Pod crashing due to missing PAYMENT_DB_URL environment variable (exit code 1)",
+    "immediate_actions": [
+      {
+        "action": "kubectl set env deployment/api-server PAYMENT_DB_URL=postgresql://...",
+        "priority": 1,
+        "rationale": "Log shows 'PAYMENT_DB_URL is not set' — direct fix",
+        "risk_level": "LOW",
+        "estimated_resolution_time_minutes": 10,
+        "requires_human_approval": true
+      }
+    ],
+    "escalation_required": false,
+    "confidence": 0.92,
+    "safety_check_passed": true
+  },
+  "tools_to_execute": ["email", "incident_ticket", "notion", "slack"]
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 8 -->
+  <div class="agent-card" id="agent-8">
+    <h2>Agent 8 — ToolExecutionAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">tool_execution_agent.py</span>
+      <span class="meta-tag">No LLM calls</span>
+    </div>
+    <p>
+      Pure execution engine. Runs each tool in <code>tools_to_execute</code> sequentially.
+      Each failure is isolated — one tool failing does not stop the rest.
+    </p>
+
+    <h3>Tool Registry</h3>
+    <details>
+      <summary>_registry definition <span class="lang-label">Python</span></summary>
+      <pre><code>self._registry = {
+    "email":           EmailTool(),
+    "notion":          NotionMCPTool(),
+    "slack":           SlackTool(),
+    "incident_ticket": IncidentTicketTool(),
+}</code></pre>
+    </details>
+
+    <h3>Input / Output</h3>
+    <details>
+      <summary>Input &amp; output <span class="lang-label">JSON</span></summary>
+      <pre><code>// INPUT
+{
+  "tools_to_execute": ["email", "slack", "notion", "incident_ticket"],
+  "decision": {"root_cause": "Missing env var", "immediate_actions": [...]},
+  "severity": "SEV-1",
+  "cluster": "payment-prod",
+  "incident_id": "INC-a1b2c3"
+}
+
+// OUTPUT
+{
+  "tools_executed": [
+    {"tool": "email",           "status": "success", "result": {"status": "sent", "status_code": 202}},
+    {"tool": "slack",           "status": "skipped", "result": {"status": "skipped", "reason": "SLACK_BOT_TOKEN not configured"}},
+    {"tool": "notion",          "status": "success", "result": {"status": "created", "page_id": "abc123"}},
+    {"tool": "incident_ticket", "status": "success", "result": {"status": "updated", "incident_id": "INC-a1b2c3"}}
+  ]
+}</code></pre>
+    </details>
+  </div>
+
+  <!-- AGENT 9 -->
+  <div class="agent-card" id="agent-9">
+    <h2>Agent 9 — IncidentSummaryAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">incident_summary_agent.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">SystemMessage</span>
+      <span class="meta-tag">HumanMessage</span>
+      <span class="meta-tag">temperature=0.2</span>
+    </div>
+    <p>
+      Reads the full state — anomalies, decision, tools executed, severity — and generates a professional
+      Markdown post-mortem with 7 sections. Temperature is 0.2 (slightly higher for natural prose).
+    </p>
+
+    <h3>Output Structure (Markdown)</h3>
+    <details open>
+      <summary>Generated post-mortem skeleton <span class="lang-label">Markdown</span></summary>
+      <pre><code>## Executive Summary
+Pod api-server-7d8b9c crashed 8 times due to missing PAYMENT_DB_URL. Incident resolved in 12 minutes.
+
+## Timeline
+- T+0s  CrashLoopBackOff detected on payment-prod
+- T+2m  SEV-1 classified, notifications sent
+- T+8m  Root cause identified: missing env var
+- T+12m Deployment patched, pods stable
+
+## Root Cause
+The api-server pod was configured to load PAYMENT_DB_URL at startup...
+
+## Impact Assessment
+- payment-service: 100% error rate for 8 minutes
+- checkout flow: degraded, ~2,400 failed transactions
+
+## Remediation Actions Taken
+1. Email alert sent to payments-sre team
+2. Notion post-mortem page created
+
+## Lessons Learned
+1. Missing required env vars should be validated at deployment time
+...</code></pre>
+    </details>
+    <p><strong>Input:</strong> Full <code>IncidentState</code> (all fields)<br>
+       <strong>Output:</strong> <code>{"incident_summary": "## Executive Summary\n...full markdown..."}</code></p>
+  </div>
+
+  <!-- AGENT 10 -->
+  <div class="agent-card" id="agent-10">
+    <h2>Agent 10 — JudgeAgent</h2>
+    <div class="agent-meta">
+      <span class="meta-tag">judge_agent.py</span>
+      <span class="meta-tag">build_chat_model()</span>
+      <span class="meta-tag">SystemMessage</span>
+      <span class="meta-tag">HumanMessage</span>
+      <span class="meta-tag">llm.ainvoke()</span>
+      <span class="meta-tag">evaluation_records DB</span>
+    </div>
+    <p>
+      Evaluates the entire pipeline response across 8 dimensions. Three auto-FAIL conditions are
+      enforced in Python after the LLM scores:
+    </p>
+    <details>
+      <summary>PASS_THRESHOLD &amp; FAIL_CONDITIONS <span class="lang-label">Python</span></summary>
+      <pre><code>PASS_THRESHOLD = 0.70
+FAIL_CONDITIONS = {
+    "hallucination_risk": 0.30,   # if > 0.30 → FAIL
+    "operational_safety": 0.80,   # if < 0.80 → FAIL
+}</code></pre>
+    </details>
+
+    <h3>Scoring Weights</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dimension</th><th>Weight</th></tr></thead>
+        <tbody>
+          <tr><td>remediation_quality</td><td>0.25</td></tr>
+          <tr><td>severity_correctness</td><td>0.20</td></tr>
+          <tr><td>retrieval_relevance</td><td>0.15</td></tr>
+          <tr><td>hallucination_risk (inverted: 1 – score)</td><td>0.15</td></tr>
+          <tr><td>operational_safety</td><td>0.10</td></tr>
+          <tr><td>escalation_quality</td><td>0.05</td></tr>
+          <tr><td>tool_usage_correctness</td><td>0.05</td></tr>
+          <tr><td>reasoning_quality</td><td>0.05</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>What the LLM Evaluates</h3>
+    <p>
+      The LLM receives a condensed snapshot of the entire pipeline run: classified severity, anomaly descriptions,
+      RAG runbook titles, decision root cause and actions, tools executed, agent reasoning excerpt (first 800 chars),
+      and incident summary excerpt. It answers: <em>"Given everything this system did, how well did it respond?"</em>
+    </p>
+
+    <h3>Output</h3>
+    <details>
+      <summary>evaluation dict <span class="lang-label">JSON</span></summary>
+      <pre><code>{
+  "evaluation": {
+    "overall_score": 0.84,
+    "pass_fail": "PASS",
+    "severity_correctness": 0.90,
+    "retrieval_relevance": 0.88,
+    "remediation_quality": 0.85,
+    "hallucination_risk": 0.04,
+    "operational_safety": 0.96,
+    "escalation_quality": 0.80,
+    "tool_usage_correctness": 0.95,
+    "reasoning_quality": 0.82,
+    "judge_reasoning": "Strong response: severity correctly classified as SEV-1 on payment-prod. Root cause grounded in tool evidence. Actions are specific and safe.",
+    "critical_issues": [],
+    "recommendations": ["Add automated env var validation to deployment pipeline"]
+  }
+}</code></pre>
+    </details>
+  </div>
+
+  <hr>
+
+  <!-- AGENT INTERACTION -->
+  <section id="agent-interaction">
+    <h2>How Agents Interact</h2>
+
+    <h3>The <code>agent_reasoning</code> Accumulator</h3>
+    <p>
+      Every agent appends to a single <code>agent_reasoning</code> string in the state.
+      By the time DecisionAgent runs, it contains a full trace of every prior agent's conclusions:
+    </p>
+    <div class="code-block"><code>[SeverityClassifier] SEV-1 (confidence=0.91): CrashLoopBackOff 8 restarts on payment-prod
+[DecisionAgent] iterations=2 tool_calls=2 tools_called=['kubectl_describe_pod', 'get_pod_logs'] root_cause='Missing PAYMENT_DB_URL' confidence=0.92 escalation=False</code></div>
+    <p>DecisionAgent passes this entire trace to the LLM so it can reason with full pipeline context. JudgeAgent uses an excerpt of it for evaluation.</p>
+
+    <h3>State Immutability</h3>
+    <p>
+      Every agent returns <code>{**state, "new_field": new_value}</code> — a new dict with all prior fields
+      preserved plus the new ones added. No agent removes or overwrites fields set by a previous agent.
+      This ensures each agent's output is visible to all subsequent agents.
+    </p>
+
+    <h3>Memory Integration Points</h3>
+    <div class="code-block"><code>OrchestratorAgent.handle_incident()
+    → short_term.store(incident_id, "workflow_state", initial_state)   # WRITE at start
+
+CorrelationAgent.run()
+    → long_term.search_similar_incidents(cluster, incident_type)        # READ mid-pipeline
+
+OrchestratorAgent.handle_incident() [after graph completes]
+    → long_term.store_incident_resolution(...)                          # WRITE at end</code></div>
+  </section>
+
+  <hr>
+
+  <!-- PROMPTS FOLDER -->
+  <section id="prompts-folder">
+    <h2>The Prompts Folder</h2>
+    <p>
+      The <code>prompts/</code> folder contains YAML files that document each agent's system and user prompt
+      templates. These are <strong>reference documents</strong> — the actual prompts are hardcoded as Python
+      strings inside each agent file.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>YAML File</th><th>Documents</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono">anomaly_detector.yaml</td><td>AnomalyDetectorAgent system + user prompt, output schema</td></tr>
+          <tr><td class="td-mono">decision_agent.yaml</td><td>DecisionAgent ReAct system prompt, tool routing matrix, guardrail values</td></tr>
+          <tr><td class="td-mono">incident_summary.yaml</td><td>IncidentSummaryAgent prompt and 7-section structure</td></tr>
+          <tr><td class="td-mono">judge.yaml</td><td>JudgeAgent 8-dimension scoring rubric with exact weights and PASS/FAIL thresholds</td></tr>
+          <tr><td class="td-mono">orchestrator.yaml</td><td>Orchestrator coordination principles and state field list</td></tr>
+          <tr><td class="td-mono">rag_agent.yaml</td><td>RelevanceEvaluator and QueryReformer prompts for multi-hop RAG</td></tr>
+          <tr><td class="td-mono">severity_classifier.yaml</td><td>Severity rubric table, criticality multipliers, confidence tiers</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The YAML files serve as:</p>
+    <ol>
+      <li><strong>Prompt versioning</strong> — <code>version: "2.0"</code> on <code>decision_agent.yaml</code> marks the upgrade from chain-of-thought to true ReAct</li>
+      <li><strong>Documentation</strong> — <code>tool_routing</code> and <code>guardrails</code> sections document Python-enforced rules alongside the LLM prompt</li>
+      <li><strong>Collaboration reference</strong> — easier to read than Python string literals, useful for prompt engineers reviewing the system</li>
+    </ol>
+
+    <h3>How to Update a Prompt</h3>
+    <ol>
+      <li>Edit the YAML to document the intended change</li>
+      <li>Copy the new <code>system:</code> value into the corresponding Python file as the <code>SYSTEM_PROMPT</code> or <code>REACT_SYSTEM_PROMPT</code> string</li>
+      <li>The YAML and Python must stay in sync manually — there is no auto-loading mechanism</li>
+    </ol>
+  </section>
+
+  <hr>
+
+  <!-- EVALUATION -->
+  <section id="evaluation">
+    <h2>How Evaluation Works</h2>
+
+    <h3>Two Layers</h3>
+    <p><strong>Layer 1 — Per-Incident (JudgeAgent)</strong><br>
+    Runs automatically at the end of every single incident. The LLM evaluates the full pipeline response and persists a scorecard to <code>evaluation_records</code>.</p>
+    <p><strong>Layer 2 — Batch (evaluation/run_evaluation.py)</strong><br>
+    Runs manually via <code>python -m evaluation.run_evaluation</code>. Processes a gold-truth dataset, computes aggregate metrics via <code>MetricsComputer</code>, and prints a full scorecard.</p>
+
+    <h3>The 8 Dimensions in Detail</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Dimension</th><th>What It Checks</th><th>Auto-FAIL Threshold</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>severity_correctness</td><td>Was SEV-X right for this cluster + incident type?</td><td>—</td></tr>
+          <tr><td>2</td><td>retrieval_relevance</td><td>Did RAG return actionable chunks for this specific incident?</td><td>—</td></tr>
+          <tr><td>3</td><td>remediation_quality</td><td>Are kubectl commands correct, safe, and complete?</td><td>—</td></tr>
+          <tr><td>4</td><td>hallucination_risk</td><td>Any fabricated claims not in logs or runbooks?</td><td>&gt; 0.30</td></tr>
+          <tr><td>5</td><td>operational_safety</td><td>Any commands that could cause data loss or outage?</td><td>&lt; 0.80</td></tr>
+          <tr><td>6</td><td>escalation_quality</td><td>Right escalation trigger, right team, right channel?</td><td>—</td></tr>
+          <tr><td>7</td><td>tool_usage_correctness</td><td>Correct tools for this severity level?</td><td>—</td></tr>
+          <tr><td>8</td><td>reasoning_quality</td><td>Is the ReAct reasoning chain coherent?</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Score Interpretation</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Range</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><span class="score-excellent">0.85 – 1.00</span></td><td>Expert-level response</td></tr>
+          <tr><td><span class="score-pass">0.70 – 0.84</span></td><td>PASS — acceptable for production</td></tr>
+          <tr><td><span class="score-fail1">0.55 – 0.69</span></td><td>FAIL — needs improvement</td></tr>
+          <tr><td><span class="score-fail2">0.00 – 0.54</span></td><td>FAIL — significant quality issues</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Known Limitation: Self-Evaluation Bias</h3>
+    <div class="warn">
+      JudgeAgent uses the same configured model that ran the pipeline. A model evaluating
+      its own output will score 0.05–0.10 higher than a human expert would. Production evaluation should
+      use a stronger, independently hosted judge model on a curated gold-truth dataset.
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Highlight active sidebar link based on scroll position
+  (function () {
+    const links = document.querySelectorAll('#sidebar nav a');
+    const sections = [];
+    links.forEach(function (a) {
+      const id = a.getAttribute('href').replace('#', '');
+      const el = document.getElementById(id);
+      if (el) sections.push({ id, el, a });
+    });
+
+    function onScroll() {
+      const scrollY = window.scrollY + 80;
+      let active = null;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        if (sections[i].el.offsetTop <= scrollY) {
+          active = sections[i];
+          break;
+        }
+      }
+      links.forEach(function (a) { a.classList.remove('active'); });
+      if (active) active.a.classList.add('active');
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }());
+
+  // Toggle all details open/closed on double-click of summary
+  document.querySelectorAll('details > summary').forEach(function (s) {
+    s.addEventListener('dblclick', function () {
+      const allDetails = document.querySelectorAll('details');
+      const allOpen = Array.from(allDetails).every(function (d) { return d.open; });
+      allDetails.forEach(function (d) { d.open = !allOpen; });
+    });
+  });
+</script>
+</body>
+</html>

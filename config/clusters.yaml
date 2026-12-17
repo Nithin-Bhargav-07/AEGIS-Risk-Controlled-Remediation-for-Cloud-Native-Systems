@@ -1,0 +1,70 @@
+clusters:
+  payment-prod:
+    business_criticality: CRITICAL
+    region: us-east-1
+    sla_uptime: "99.999%"
+    on_call_team: payments-sre
+    pagerduty_service: payments-prod
+    alert_threshold_minutes: 2
+    namespaces: [payments, fraud-detection, ledger, gateway]
+    workloads:
+      - {name: payment-service, replicas: 5, namespace: payments, type: Deployment}
+      - {name: fraud-detector, replicas: 3, namespace: fraud-detection, type: Deployment}
+      - {name: ledger-api, replicas: 3, namespace: ledger, type: Deployment}
+      - {name: payment-gateway, replicas: 2, namespace: gateway, type: Deployment}
+
+  customer-api-prod:
+    business_criticality: HIGH
+    region: us-west-2
+    sla_uptime: "99.99%"
+    on_call_team: platform-sre
+    pagerduty_service: customer-api
+    alert_threshold_minutes: 5
+    namespaces: [customer-api, auth, profile, notifications]
+    workloads:
+      - {name: customer-api, replicas: 4, namespace: customer-api, type: Deployment}
+      - {name: auth-service, replicas: 3, namespace: auth, type: Deployment}
+      - {name: profile-service, replicas: 2, namespace: profile, type: Deployment}
+      - {name: notification-worker, replicas: 2, namespace: notifications, type: Deployment}
+
+  analytics-prod:
+    business_criticality: MEDIUM
+    region: eu-west-1
+    sla_uptime: "99.9%"
+    on_call_team: data-sre
+    pagerduty_service: analytics
+    alert_threshold_minutes: 15
+    namespaces: [analytics, etl, reporting, spark]
+    workloads:
+      - {name: analytics-api, replicas: 3, namespace: analytics, type: Deployment}
+      - {name: etl-worker, replicas: 2, namespace: etl, type: StatefulSet}
+      - {name: report-generator, replicas: 2, namespace: reporting, type: Deployment}
+      - {name: spark-operator, replicas: 1, namespace: spark, type: Deployment}
+
+  monitoring-cluster:
+    business_criticality: HIGH
+    region: us-east-1
+    sla_uptime: "99.99%"
+    on_call_team: platform-sre
+    pagerduty_service: monitoring
+    alert_threshold_minutes: 5
+    namespaces: [monitoring, alerting, tracing, logging]
+    workloads:
+      - {name: prometheus, replicas: 2, namespace: monitoring, type: StatefulSet}
+      - {name: grafana, replicas: 1, namespace: monitoring, type: Deployment}
+      - {name: alertmanager, replicas: 3, namespace: alerting, type: StatefulSet}
+      - {name: loki, replicas: 3, namespace: logging, type: StatefulSet}
+
+  ml-serving-prod:
+    business_criticality: HIGH
+    region: us-west-2
+    sla_uptime: "99.9%"
+    on_call_team: ml-platform-sre
+    pagerduty_service: ml-serving
+    alert_threshold_minutes: 10
+    namespaces: [ml-serving, feature-store, model-registry, inference]
+    workloads:
+      - {name: triton-inference, replicas: 4, namespace: inference, type: Deployment}
+      - {name: feature-server, replicas: 3, namespace: feature-store, type: Deployment}
+      - {name: model-registry, replicas: 2, namespace: model-registry, type: Deployment}
+      - {name: inference-gateway, replicas: 2, namespace: inference, type: Deployment}

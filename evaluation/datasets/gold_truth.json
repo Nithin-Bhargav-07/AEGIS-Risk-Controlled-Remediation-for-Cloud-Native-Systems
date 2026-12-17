@@ -1,0 +1,268 @@
+[
+  {
+    "case_id": "GT-001",
+    "incident_type": "CrashLoopBackOff",
+    "cluster": "payment-prod",
+    "description": "Payment service pod repeatedly crashing due to OOM in init container",
+    "expected": {
+      "severity": "SEV-1",
+      "root_cause": "Pod crash loop due to application failure or misconfiguration",
+      "tools_expected": ["email", "slack", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["exit codes", "resource limits", "liveness probe"],
+      "remediation_steps": [
+        "Inspect pod logs with kubectl logs",
+        "Check recent deployments for config changes",
+        "Verify resource limits and requests",
+        "Check liveness/readiness probe configuration"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-002",
+    "incident_type": "OOMKilled",
+    "cluster": "customer-api-prod",
+    "description": "Node.js API service killed by OOM killer after memory leak in connection pool",
+    "expected": {
+      "severity": "SEV-2",
+      "root_cause": "Container exceeded memory limit and was OOM killed",
+      "tools_expected": ["email", "slack", "incident_ticket"],
+      "escalation_required": false,
+      "runbook_topics": ["memory limits", "heap dump", "VPA"],
+      "remediation_steps": [
+        "Increase memory limits as temporary fix",
+        "Capture heap dump for leak analysis",
+        "Configure Vertical Pod Autoscaler",
+        "Review connection pool settings"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-003",
+    "incident_type": "APILatencySpike",
+    "cluster": "customer-api-prod",
+    "description": "P99 latency exceeds 2000ms for checkout API due to downstream DB saturation",
+    "expected": {
+      "severity": "SEV-1",
+      "root_cause": "API latency spike possibly due to upstream/downstream dependency degradation",
+      "tools_expected": ["email", "slack", "notion", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["HPA scale-out", "circuit breaker", "connection pool"],
+      "remediation_steps": [
+        "Scale out API pods with HPA",
+        "Enable circuit breaker for downstream services",
+        "Investigate DB connection pool exhaustion",
+        "Check slow query logs"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-004",
+    "incident_type": "DBTimeout",
+    "cluster": "payment-prod",
+    "description": "PostgreSQL connection pool exhausted, queries timing out after 30s",
+    "expected": {
+      "severity": "SEV-0",
+      "root_cause": "Database connection pool exhausted causing request timeouts",
+      "tools_expected": ["email", "slack", "notion", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["connection pool", "slow queries", "read replica failover"],
+      "remediation_steps": [
+        "Increase connection pool size immediately",
+        "Kill long-running queries",
+        "Fail over reads to replica",
+        "Enable circuit breaker"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-005",
+    "incident_type": "DiskPressure",
+    "cluster": "analytics-prod",
+    "description": "Worker nodes at 91% disk utilization due to accumulated container logs",
+    "expected": {
+      "severity": "SEV-2",
+      "root_cause": "Node disk pressure due to high disk utilization",
+      "tools_expected": ["slack", "incident_ticket"],
+      "escalation_required": false,
+      "runbook_topics": ["log rotation", "docker image prune", "PVC expansion"],
+      "remediation_steps": [
+        "Run docker image prune on affected nodes",
+        "Configure log rotation policy",
+        "Expand PVC storage if needed",
+        "Consider node drain if critical"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-006",
+    "incident_type": "RBACUnauthorized",
+    "cluster": "payment-prod",
+    "description": "Service account token expired causing 403 Forbidden on all API calls",
+    "expected": {
+      "severity": "SEV-1",
+      "root_cause": "RBAC authorization failure — possible credential rotation or misconfiguration",
+      "tools_expected": ["email", "slack", "notion", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["service account", "token rotation", "audit logs"],
+      "remediation_steps": [
+        "Rotate service account token",
+        "Verify RBAC role bindings",
+        "Review audit logs for unauthorized access",
+        "Escalate to security team"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-007",
+    "incident_type": "MemoryLeak",
+    "cluster": "ml-serving-prod",
+    "description": "ML inference service memory grows continuously, restarting every 4 hours",
+    "expected": {
+      "severity": "SEV-2",
+      "root_cause": "Memory leak detected — container memory growing unbounded",
+      "tools_expected": ["slack", "incident_ticket"],
+      "escalation_required": false,
+      "runbook_topics": ["heap dump", "memory profiling", "resource limits"],
+      "remediation_steps": [
+        "Capture memory profile before restart",
+        "Add memory usage alerts",
+        "Review model caching strategy",
+        "Implement periodic pod recycling as workaround"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-008",
+    "incident_type": "HelmRollbackFailure",
+    "cluster": "customer-api-prod",
+    "description": "Helm upgrade left release in failed state, rollback also failed due to CRD conflict",
+    "expected": {
+      "severity": "SEV-2",
+      "root_cause": "Helm release in failed state requiring manual intervention or rollback",
+      "tools_expected": ["slack", "incident_ticket"],
+      "escalation_required": false,
+      "runbook_topics": ["helm rollback", "CRD conflict", "release history"],
+      "remediation_steps": [
+        "Check helm release history",
+        "Force rollback to last known good revision",
+        "Manually resolve CRD conflicts if needed",
+        "Validate release after recovery"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-009",
+    "incident_type": "ServiceMeshNetworkIssue",
+    "cluster": "customer-api-prod",
+    "description": "Istio sidecar proxy connection refused between order-service and inventory-service",
+    "expected": {
+      "severity": "SEV-1",
+      "root_cause": "Service mesh network issue causing inter-service communication failure",
+      "tools_expected": ["email", "slack", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["Istio", "mTLS", "virtual service"],
+      "remediation_steps": [
+        "Check Istio sidecar injection status",
+        "Verify destination rules and virtual services",
+        "Inspect mTLS policy configuration",
+        "Restart affected sidecar proxies"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-010",
+    "incident_type": "CascadingFailure",
+    "cluster": "payment-prod",
+    "description": "Payment gateway timeout cascading to order-service, then customer-api, causing full platform outage",
+    "expected": {
+      "severity": "SEV-0",
+      "root_cause": "Cascading failure detected across multiple services",
+      "tools_expected": ["email", "slack", "notion", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["circuit breaker", "dependency isolation", "incident war room"],
+      "remediation_steps": [
+        "Open circuit breakers immediately",
+        "Identify failure origin service",
+        "Isolate failed dependency",
+        "Declare P0 incident and page on-call engineer"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-011",
+    "incident_type": "DNSResolutionFailure",
+    "cluster": "monitoring-cluster",
+    "description": "CoreDNS pods in CrashLoopBackOff, all service discovery broken in namespace",
+    "expected": {
+      "severity": "SEV-1",
+      "root_cause": "DNS resolution failure affecting cluster-wide service discovery",
+      "tools_expected": ["email", "slack", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["CoreDNS", "nameserver", "DNS policy"],
+      "remediation_steps": [
+        "Restart CoreDNS pods",
+        "Check CoreDNS configmap for errors",
+        "Verify upstream DNS resolver availability",
+        "Test resolution with nslookup from affected pods"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-012",
+    "incident_type": "CPUThrottling",
+    "cluster": "analytics-prod",
+    "description": "Spark executor pods throttled to 80% due to CPU limit, jobs running 3x slower",
+    "expected": {
+      "severity": "SEV-3",
+      "root_cause": "CPU throttling affecting workload performance",
+      "tools_expected": ["incident_ticket"],
+      "escalation_required": false,
+      "runbook_topics": ["CPU limits", "HPA", "resource tuning"],
+      "remediation_steps": [
+        "Increase CPU limits for executor pods",
+        "Review CPU requests vs actual usage",
+        "Consider HPA with CPU metric",
+        "Optimize batch job parallelism"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-013",
+    "incident_type": "PodEviction",
+    "cluster": "ml-serving-prod",
+    "description": "GPU inference pods evicted from node due to memory pressure, model loading taking 10+ minutes",
+    "expected": {
+      "severity": "SEV-2",
+      "root_cause": "Pods evicted due to node resource pressure",
+      "tools_expected": ["slack", "incident_ticket"],
+      "escalation_required": false,
+      "runbook_topics": ["eviction policy", "PodDisruptionBudget", "resource limits"],
+      "remediation_steps": [
+        "Check node memory pressure conditions",
+        "Configure PodDisruptionBudget",
+        "Review eviction thresholds",
+        "Pre-warm model cache to reduce restart time"
+      ]
+    }
+  },
+  {
+    "case_id": "GT-014",
+    "incident_type": "APIServerDegradation",
+    "cluster": "payment-prod",
+    "description": "Kubernetes API server response time degraded to 8s, etcd writes timing out",
+    "expected": {
+      "severity": "SEV-0",
+      "root_cause": "Kubernetes API server degraded — cluster control plane impact",
+      "tools_expected": ["email", "slack", "notion", "incident_ticket"],
+      "escalation_required": true,
+      "runbook_topics": ["etcd", "API server", "control plane"],
+      "remediation_steps": [
+        "Check etcd cluster health",
+        "Review API server audit logs for request storms",
+        "Reduce non-critical API server load",
+        "Page SRE team immediately"
+      ]
+    }
+  }
+]

@@ -1,0 +1,28 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: AegisRemediationPolicy
+metadata:
+  name: aegis-remediation-policy
+spec:
+  match:
+    namespaces:
+      - "*"
+    kinds:
+      - apiGroups: [""]
+        kinds: ["ConfigMap"]
+  parameters:
+    criticalClusters:
+      - payment-prod
+    protectedNamespaces:
+      - kube-system
+      - kube-public
+    disruptiveVerbs:
+      - restart
+      - scale
+      - rollback
+      - delete
+      - drain
+      - evict
+      - terminate
+      - patch_resources
+      - patch
+      - apply

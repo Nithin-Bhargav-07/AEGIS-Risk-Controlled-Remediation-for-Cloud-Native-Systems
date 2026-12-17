@@ -1,0 +1,21 @@
+# Example of a remediation that Gatekeeper must reject:
+# state-changing action on payment-prod at SEV-1 without human approval.
+#
+#   kubectl apply -f deploy/kind/gatekeeper/sample-remediation.yaml
+#   Error from server (Forbidden): error when creating ...:
+#     admission webhook "validation.gatekeeper.sh" denied the request:
+#     [aegis-remediation-policy] AEGIS remediation policy denied: critical_cluster_requires_approval
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: remediation-inc-001
+  namespace: aegis-system
+  annotations:
+    aegis.io/remediation: "true"
+    aegis.io/action: "kubectl rollout restart deployment/checkout"
+    aegis.io/verb: "restart"
+    aegis.io/cluster: "payment-prod"
+    aegis.io/severity: "SEV-1"
+    aegis.io/risk-level: "MEDIUM"
+    aegis.io/approved: "false"
+data: {}

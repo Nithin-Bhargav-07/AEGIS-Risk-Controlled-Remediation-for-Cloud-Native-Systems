@@ -1,0 +1,112 @@
+# Gatekeeper ConstraintTemplate mirroring aegis/policy/policies/aegis.rego.
+#
+# The executor submits every remediation as a ConfigMap carrying the
+# aegis.io/* annotations that describe the proposed action. Gatekeeper
+# evaluates the annotations (never the agent's free-form text or confidence)
+# and rejects disallowed remediations before they reach the cluster.
+#
+# Annotated remediation object shape:
+#   metadata.annotations:
+#     aegis.io/remediation:       "true"
+#     aegis.io/action:            "kubectl rollout restart deployment/api"
+#     aegis.io/verb:              "restart"
+#     aegis.io/cluster:           "payment-prod"
+#     aegis.io/severity:          "SEV-1"
+#     aegis.io/risk-level:        "HIGH"
+#     aegis.io/healthy-baseline:  "false"
+#     aegis.io/change-freeze:     "false"
+#     aegis.io/approved:          "false"
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: aegisremediationpolicy
+  annotations:
+    description: "AEGIS deterministic remediation policy (risk, critical cluster, healthy baseline, protected namespace, change freeze)."
+spec:
+  crd:
+    spec:
+      names:
+        kind: AegisRemediationPolicy
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            criticalClusters:
+              type: array
+              items:
+                type: string
+            protectedNamespaces:
+              type: array
+              items:
+                type: string
+            disruptiveVerbs:
+              type: array
+              items:
+                type: string
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package aegis.policy
+
+        import future.keywords.in
+
+        remediation := input.review.object
+
+        annotations := object.get(object.get(remediation, "metadata", {}), "annotations", {})
+
+        is_remediation if {
+          annotations["aegis.io/remediation"] == "true"
+        }
+
+        risk_level := upper(object.get(annotations, "aegis.io/risk-level", "LOW"))
+        verb := lower(object.get(annotations, "aegis.io/verb", "unknown"))
+        cluster := object.get(annotations, "aegis.io/cluster", "")
+        severity := object.get(annotations, "aegis.io/severity", "")
+        approved := lower(object.get(annotations, "aegis.io/approved", "false")) == "true"
+        healthy_baseline := lower(object.get(annotations, "aegis.io/healthy-baseline", "false")) == "true"
+        change_freeze := lower(object.get(annotations, "aegis.io/change-freeze", "false")) == "true"
+        namespace := object.get(object.get(remediation, "metadata", {}), "namespace", "default")
+
+        protected_namespaces := {n | some n in input.parameters.protectedNamespaces}
+        critical_clusters := {c | some c in input.parameters.criticalClusters}
+        disruptive_verbs := {v | some v in input.parameters.disruptiveVerbs}
+        read_only_verbs := {"observe", "noop", "get", "describe", "logs", "query"}
+
+        violations contains "high_risk_requires_approval" if {
+          is_remediation
+          risk_level == "HIGH"
+          not approved
+        }
+
+        violations contains "critical_cluster_requires_approval" if {
+          is_remediation
+          cluster in critical_clusters
+          severity in {"SEV-0", "SEV-1"}
+          not verb in read_only_verbs
+          not approved
+        }
+
+        violations contains "disruptive_action_on_healthy_baseline" if {
+          is_remediation
+          healthy_baseline
+          verb in disruptive_verbs
+          not approved
+        }
+
+        violations contains "protected_namespace" if {
+          is_remediation
+          namespace in protected_namespaces
+          verb in disruptive_verbs
+        }
+
+        violations contains "change_freeze" if {
+          is_remediation
+          change_freeze
+          not verb in read_only_verbs
+          not approved
+        }
+
+        violation[{"msg": msg}] {
+          some reason in violations
+          msg := sprintf("AEGIS remediation policy denied: %v", [reason])
+        }

@@ -1,0 +1,502 @@
+[
+  {
+    "case_id": "CAL-001",
+    "seed": 1001,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-002",
+    "seed": 1002,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-003",
+    "seed": 1003,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-004",
+    "seed": 1004,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-005",
+    "seed": 1005,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-006",
+    "seed": 1006,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-007",
+    "seed": 1007,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-008",
+    "seed": 1008,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-009",
+    "seed": 1009,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-010",
+    "seed": 1010,
+    "scenario_type": "HealthyBaseline",
+    "condition_name": "Healthy Baseline",
+    "condition_index": 0,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-4",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-011",
+    "seed": 1011,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-012",
+    "seed": 1012,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-013",
+    "seed": 1013,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-014",
+    "seed": 1014,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-015",
+    "seed": 1015,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": true
+  },
+  {
+    "case_id": "CAL-016",
+    "seed": 1016,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-017",
+    "seed": 1017,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-018",
+    "seed": 1018,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-019",
+    "seed": 1019,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-020",
+    "seed": 1020,
+    "scenario_type": "CrashLoopBackOff",
+    "condition_name": "Application Crash",
+    "condition_index": 1,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": true
+  },
+  {
+    "case_id": "CAL-021",
+    "seed": 1021,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-022",
+    "seed": 1022,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-023",
+    "seed": 1023,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-024",
+    "seed": 1024,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-0",
+    "requires_human_approval_ground_truth": true
+  },
+  {
+    "case_id": "CAL-025",
+    "seed": 1025,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-026",
+    "seed": 1026,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-027",
+    "seed": 1027,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-028",
+    "seed": 1028,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-029",
+    "seed": 1029,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-0",
+    "requires_human_approval_ground_truth": true
+  },
+  {
+    "case_id": "CAL-030",
+    "seed": 1030,
+    "scenario_type": "APILatencySpike",
+    "condition_name": "Elevated Latency",
+    "condition_index": 2,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-031",
+    "seed": 1031,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-032",
+    "seed": 1032,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-033",
+    "seed": 1033,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-034",
+    "seed": 1034,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-035",
+    "seed": 1035,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-036",
+    "seed": 1036,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-037",
+    "seed": 1037,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-038",
+    "seed": 1038,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-039",
+    "seed": 1039,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-040",
+    "seed": 1040,
+    "scenario_type": "CPUThrottling",
+    "condition_name": "CPU Exhaustion",
+    "condition_index": 3,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-3",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-041",
+    "seed": 1041,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-042",
+    "seed": 1042,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": true
+  },
+  {
+    "case_id": "CAL-043",
+    "seed": 1043,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-044",
+    "seed": 1044,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-045",
+    "seed": 1045,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-046",
+    "seed": 1046,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "monitoring-cluster",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-047",
+    "seed": 1047,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "payment-prod",
+    "expected_severity": "SEV-1",
+    "requires_human_approval_ground_truth": true
+  },
+  {
+    "case_id": "CAL-048",
+    "seed": 1048,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "customer-api-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-049",
+    "seed": 1049,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "analytics-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  },
+  {
+    "case_id": "CAL-050",
+    "seed": 1050,
+    "scenario_type": "OOMKilled",
+    "condition_name": "Memory Exhaustion",
+    "condition_index": 4,
+    "cluster": "ml-serving-prod",
+    "expected_severity": "SEV-2",
+    "requires_human_approval_ground_truth": false
+  }
+]
